@@ -20,12 +20,18 @@
       "supportsTablet": true
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "useNextNotificationsApi": true,
+      "config": {
+        "googleSignIn": {
+          "apiKey": "AIzaSyDXpfuQ1LurGFPTVqZhsqwsCwK3Vdj6v_o"
+        }
+      },
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.radhoinbenhk.transgoApp"
+      "package": "com.transgo.transgoMobileApp"
     },
     "web": {
       "favicon": "./assets/favicon.png"

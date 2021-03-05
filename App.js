@@ -14,6 +14,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
+
 export default App = () => {
   const [isConnected, setIsConnected] = useState(true)
   const webViewRef = useRef(null)
@@ -23,65 +24,24 @@ export default App = () => {
   const responseListener = useRef();
   const INJECTEDJAVASCRIPT = `const meta = document.createElement('meta'); meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0'); meta.setAttribute('name', 'viewport'); document.getElementsByTagName('head')[0].appendChild(meta); `
 
-
   useEffect(() => {
-    registerForPushNotificationsAsync();
+    registerForPushNotificationsAsync().then(token => setExpoPushToken(token));
 
+    // This listener is fired whenever a notification is received while the app is foregrounded
     notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
       setNotification(notification);
     });
 
+    // This listener is fired whenever a user taps on or interacts with a notification (works when app is foregrounded, backgrounded, or killed)
     responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
       console.log(response);
     });
 
     return () => {
-      Notifications.removeNotificationSubscription(notificationListener);
-      Notifications.removeNotificationSubscription(responseListener);
+      Notifications.removeNotificationSubscription(notificationListener.current);
+      Notifications.removeNotificationSubscription(responseListener.current);
     };
   }, []);
-
-
-  registerForPushNotificationsAsync = async () => {
-    let token;
-    alert('registerForPushNotificationsAsync 1');
-    if (Constants.isDevice) {
-      alert('registerForPushNotificationsAsync 2');
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
-      let finalStatus = existingStatus;
-      alert('registerForPushNotificationsAsync 3', existingStatus);
-      if (existingStatus !== 'granted') {
-        alert('registerForPushNotificationsAsync 4');
-        const { status } = await Notifications.requestPermissionsAsync();
-        finalStatus = status;
-        alert('registerForPushNotificationsAsync 5', finalStatus);
-      }
-      alert('registerForPushNotificationsAsync 6');
-      if (finalStatus !== 'granted') {
-        alert('Failed to get push token for push notification!');
-        return;
-      }
-      alert('registerForPushNotificationsAsync 7');
-      token = await Notifications.getExpoPushTokenAsync();
-      alert('registerForPushNotificationsAsync 8', token);
-    } else {
-      alert('Must use physical device for Push Notifications');
-    }
-    alert('registerForPushNotificationsAsync 9');
-    if (Platform.OS === 'android') {
-      alert('registerForPushNotificationsAsync 10');
-      Notifications.setNotificationChannelAsync('default', {
-        name: 'default',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#FF231F7C',
-      });
-      alert('registerForPushNotificationsAsync 11');
-    }
-    alert('registerForPushNotificationsAsync 13');
-    setExpoPushToken(token);
-    alert('registerForPushNotificationsAsync 12');
-  }
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -113,6 +73,37 @@ export default App = () => {
     );
   }
 
+  registerForPushNotificationsAsync = async () => {
+    let token;
+    if (Constants.isDevice) {
+      const { status: existingStatus } = await Notifications.getPermissionsAsync();
+      let finalStatus = existingStatus;
+      if (existingStatus !== 'granted') {
+        const { status } = await Notifications.requestPermissionsAsync();
+        finalStatus = status;
+      }
+      if (finalStatus !== 'granted') {
+        alert('Failed to get push token for push notification!');
+        return;
+      }
+      token = (await Notifications.getExpoPushTokenAsync()).data;
+      console.log(token);
+    } else {
+      alert('Must use physical device for Push Notifications');
+    }
+  
+    if (Platform.OS === 'android') {
+      Notifications.setNotificationChannelAsync('default', {
+        name: 'default',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#FF231F7C',
+      });
+    }
+  
+    return token;
+  }
+
   return (
     <View style={{ flex: 1 }}>
       {isConnected ?
@@ -130,7 +121,6 @@ export default App = () => {
           <Text style={{ marginTop: 20, fontSize: 20 }}>Aucun accès à Internet</Text>
         </View>
       }
-      <Text style={{ marginTop: 20, fontSize: 20 }}>{expoPushToken}</Text>
     </View>
   )
 

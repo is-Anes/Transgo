@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "758516931437",
+    "project_id": "transgo-9fd68",
+    "storage_bucket": "transgo-9fd68.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:758516931437:android:34fdd5bb7ee5994e859864",
+        "android_client_info": {
+          "package_name": "com.transgo.transgoMobileApp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "758516931437-hbl1qrfd7ktqr3kk9j5ibeon783er815.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXpfuQ1LurGFPTVqZhsqwsCwK3Vdj6v_o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "758516931437-hbl1qrfd7ktqr3kk9j5ibeon783er815.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, BackHandler, Alert } from "react-native";
+import { StyleSheet, Text, View, BackHandler } from "react-native";
 import { WebView } from 'react-native-webview';
 import NetInfo from "@react-native-community/netinfo";
 import Svg, { Path } from 'react-native-svg';
@@ -41,7 +41,7 @@ export default App = () => {
       Notifications.removeNotificationSubscription(notificationListener.current);
       Notifications.removeNotificationSubscription(responseListener.current);
     };
-  }, []);
+  }, [isConnected]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -91,7 +91,7 @@ export default App = () => {
     } else {
       alert('Must use physical device for Push Notifications');
     }
-  
+
     if (Platform.OS === 'android') {
       Notifications.setNotificationChannelAsync('default', {
         name: 'default',
@@ -100,7 +100,7 @@ export default App = () => {
         lightColor: '#FF231F7C',
       });
     }
-  
+
     return token;
   }
 
@@ -118,7 +118,7 @@ export default App = () => {
         :
         <View style={styles.container}>
           <Icon />
-          <Text style={{ marginTop: 20, fontSize: 20, color:'#5863F8' }}>Aucun accès à Internet</Text>
+          <Text style={{ marginTop: 20, fontSize: 20, color: '#5863F8' }}>Aucun accès à Internet</Text>
         </View>
       }
     </View>

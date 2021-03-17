@@ -118,7 +118,7 @@ export default App = () => {
         :
         <View style={styles.container}>
           <Icon />
-          <Text style={{ marginTop: 20, fontSize: 20 }}>Aucun accès à Internet</Text>
+          <Text style={{ marginTop: 20, fontSize: 20, color:'#5863F8' }}>Aucun accès à Internet</Text>
         </View>
       }
     </View>

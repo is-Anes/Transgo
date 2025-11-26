@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View, BackHandler } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  BackHandler,
+  Linking,
+  Alert,
+} from "react-native";
 import { WebView } from "react-native-webview";
 import NetInfo from "@react-native-community/netinfo";
 import Svg, { Path } from "react-native-svg";
@@ -9,8 +16,8 @@ import * as Notifications from "expo-notifications";
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
   }),
 });
 
@@ -116,6 +123,54 @@ export default App = () => {
     return token;
   };
 
+  function onShouldStartLoadWithRequest(request) {
+    // short circuit these
+    if (
+      !request.url ||
+      request.url.startsWith("http") ||
+      request.url.startsWith("/") ||
+      request.url.startsWith("#") ||
+      request.url.startsWith("javascript") ||
+      request.url.startsWith("about:blank")
+    ) {
+      if (
+        request.url.includes("facebook") ||
+        request.url.includes("twitter") ||
+        request.url.includes("instagram") ||
+        request.url.includes("youtube") ||
+        request.url.includes("linkedin")
+      ) {
+        Linking.openURL(request.url);
+        return false;
+      }
+      return true;
+    }
+
+    // blocked blobs
+    if (request.url.startsWith("blob")) {
+      Alert.alert("Link cannot be opened.");
+      return false;
+    }
+
+    // list of schemas we will allow the webview
+    // to open natively
+    if (
+      request.url.startsWith("tel:") ||
+      request.url.startsWith("mailto:") ||
+      request.url.startsWith("maps:") ||
+      request.url.startsWith("geo:") ||
+      request.url.startsWith("sms:")
+    ) {
+      Linking.openURL(request.url).catch((er) => {
+        Alert.alert("Failed to open Link: " + er.message);
+      });
+      return false;
+    }
+
+    // let everything else to the webview
+    return true;
+  }
+
   return (
     <View style={{ flex: 1 }}>
       {isConnected ? (
@@ -127,6 +182,9 @@ export default App = () => {
           injectedJavaScript={INJECTEDJAVASCRIPT}
           source={{ uri: `https://transgo.tn/?expoPushToken=${expoPushToken}` }}
           style={{ marginTop: 20 }}
+          onShouldStartLoadWithRequest={(request) => {
+            return onShouldStartLoadWithRequest(request);
+          }}
         />
       ) : (
         <View style={styles.container}>
